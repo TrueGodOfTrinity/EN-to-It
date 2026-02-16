@@ -161,7 +161,7 @@ class DecoderBlock(nn.Module):
 class Decoder(nn.Module):
 
     def __init__(self, layers: nn.ModuleList)->None:
-        super.__init__()
+        super().__init__()
         self.layers = layers
         self.norm = LayerNormalization()
 
@@ -174,7 +174,7 @@ class Decoder(nn.Module):
 class ProjectionLayer(nn.Module):
     
     def __init__(self, d_model: int, vocab_size: int) ->None:
-        super.__init__()
+        super().__init__()
         self.proj = nn.Linear(d_model, vocab_size)
     
     def forward(self, x):
