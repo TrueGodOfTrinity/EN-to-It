@@ -29,12 +29,12 @@ class PositionalEncoding(nn.Module):
         pe[:,0::2] = torch.sin(position * div_term)
         pe[:,1::2] = torch.cos(position * div_term)
 
-        pe = pe.squeeze(0)
+        pe = pe.unsqueeze(0)
 
         self.register_buffer('pe',pe)
 
     def forward(self, x):
-        x = x + (self.pe[:, : x.shape[1], :]).requires_grad_(False)
+        x = x + (self.pe[:, :x.shape[1], :]).requires_grad_(False)
         return self.dropout(x)
     
 class LayerNormalization(nn.Module):
@@ -155,8 +155,9 @@ class DecoderBlock(nn.Module):
 
     def forward(self, x, encoder_output, src_mask, tgt_mask): #src_mask: encoder, tgt_mask: decoder
         x = self.residual_connection[0](x, lambda x: self.self_attention_block(x, x, x, tgt_mask))
-        x = self.residual_connection[1](x, lambda x: self.cross_attention_block(x, ))
+        x = self.residual_connection[1](x, lambda x: self.cross_attention_block(x, encoder_output, encoder_output, src_mask))
         x = self.residual_connection[2](x, self.feed_forward_block)
+        return x
 
 class Decoder(nn.Module):
 
@@ -179,8 +180,8 @@ class ProjectionLayer(nn.Module):
     
     def forward(self, x):
         #(Batch, seq_len, d_model) --> (Batch, seq_len, vocab_size)
-        return torch.log_softmax(self.proj[x], dim = -1)
-    
+        return torch.log_softmax(self.proj(x), dim = -1)
+
 
 class Transformer(nn.Module):
     
