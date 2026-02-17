@@ -1,7 +1,6 @@
 from typing import Any
 
 import torch
-import torch.nn as nn
 from torch.utils.data import Dataset
 
 class BilingualDataset(Dataset):
@@ -75,7 +74,7 @@ class BilingualDataset(Dataset):
             "decoder_mask": (decoder_input != self.pad_token).unsqueeze(0).unsqueeze(0).int() & causal_mask(decoder_input.size(0)),
             "label": label,
             "src_text": src_text,
-            "tgt_src": tgt_text
+            "tgt_text": tgt_text
         }
 
 def causal_mask(size):
