@@ -1,6 +1,6 @@
-# ENto
+# Lingoflop
 ***
-🙌ENto是一个基于Transformer(Encoder-decoder)的语言翻译模型，使用Pytorch实现。
+🙌Lingoflop是一个基于Transformer(Encoder-decoder)的语言翻译模型，使用Pytorch实现。
 
 ### 🎯1. 项目功能
 
