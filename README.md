@@ -1,41 +1,37 @@
 # Lingoflop
 ***
-🙌Lingoflop是一个基于Transformer(Encoder-decoder)的语言翻译模型，使用Pytorch实现。
+Lingoflop is a machine translation model based on the original Transformer (Encoder-Decoder), implemented with PyTorch.  
+For more details, see the paper [Attention Is All You Need](https://arxiv.org/abs/1706.03762).
 
-### 🎯1. 项目功能
+### Introduction
 
-- 从零构建标准 Encoder-Decoder Transformer
-- 基于 `tokenizers` 训练 WordLevel 分词器
-- 使用 `datasets` 加载 `opus_books`（from 🤗hugging face）
-- 支持训练、验证、模型权重保存
-- 支持 TensorBoard 训练日志可视化
+- A machine translation model based on the original Transformer (Encoder-Decoder), implemented with PyTorch.
+- A standard Encoder-Decoder Transformer built from scratch.
+- A WordLevel tokenizer trained with the `tokenizers` library.
+- The `opus_books` dataset loaded through Hugging Face `datasets`.
+- Support for training, validation, model checkpoint saving, and resuming training.
+- TensorBoard logging for monitoring the training process.
 
-### 🛠️2. 目录结构
+### Quick Start
 
-- `config.py`：训练与路径配置
-- `dataset.py`：数据集封装、padding 与 mask 构建
-- `model.py`：Transformer 各模块实现与模型组装
-- `train.py`：训练主流程、greedy decode与验证逻辑
+Python 3.10 or later is recommended.
 
-### 🔍3. 环境依赖
-
-建议Python 3.10
-
-安装依赖：
+Set up the environment:
 
 ```bash
+conda create -n lingoflop python=3.10
+conda activate lingoflop
 pip install -r requirements.txt
 ```
 
-### 🐇4. 快速开始
-
-在项目目录下运行：
+Start training from the project directory:
 
 ```bash
 python train.py
 ```
 
-默认配置（见 `config.py`）：
+The model can be trained on a single NVIDIA RTX 4090 with 24 GB of VRAM. The default training settings are:
+
 - `batch_size = 8`
 - `num_epochs = 20`
 - `lr = 1e-4`
@@ -44,46 +40,43 @@ python train.py
 - `lang_src = "en"`
 - `lang_tgt = "fr"`
 
-### 🔬5. 训练输出
+To resume training from a checkpoint, update `config.py`:
 
-- 模型权重保存到：`weights/`
-- TensorBoard 日志保存到：`runs/tmodel`
+- `preload = None`: train from scratch.
+- `preload = "xx"`: load `weights/tmodel_xx.pt` and continue training.
 
+### Training Outputs
 
-TensorBoard的使用:
-- 如果没有安装TensorBoard，那么
+Model weights are saved in the `weights/` directory. TensorBoard logs are saved in `runs/tmodel`.
+
+If TensorBoard is not installed, run:
 
 ```bash
 pip install tensorboard
 ```
 
-- 启动TensorBoard
+Launch TensorBoard with:
+
 ```bash
 tensorboard --logdir=runs
 ```
 
-- 打开浏览器，并输入
-```
+Then open the following address in your browser:
+
+```text
 http://localhost:6006
 ```
 
-### 🩹6. 断点续训
+### Notes
 
-在 `config.py` 中设置：
+The current implementation includes:
+  - Encoder self-attention
+  - Decoder masked self-attention
+  - Cross-attention
+  - Feed-forward layers with residual connections and layer normalization
 
-- `preload = None`：从头训练
-- `preload = "xx"`：加载 `weights/tmodel_xx.pt` 继续训练
+The validation stage uses greedy decoding to generate example translations.
 
-### 🗝️7. 一些说明
+The project uses English-to-French translation as the default example. The `opus_books` dataset supports additional language pairs; to use a different target language, update `lang_tgt` in `config.py`.
 
-- 当前实现包含：
-  - Encoder Self-Attention
-  - Decoder Masked Self-Attention
-  - Cross-Attention
-  - Feed Forward + Residual + LayerNorm
-- 验证阶段使用 Greedy Decode 做示例输出。
-- 本项目以英文翻译为法语进行示例，数据集`opus_books`还支持更多的翻译。若想要翻译为更多语言，只需要更改`config.py`中的`lang_tgt`即可
-
-
-### 🖊️8. 碎碎念
-本仓库可以供想要实现Stanford CS336 AssignmentⅠ的同学们参考。同时，这也是本人在学习Machine Learning过程中的一个练手项目。由于本人能力有限，本项目也许并不完善，所以欢迎大家提**issue** or **PR** 😜
+PS: To be honest, maintaining a codebase written entirely by hand is not a light task in today's agentic era.
